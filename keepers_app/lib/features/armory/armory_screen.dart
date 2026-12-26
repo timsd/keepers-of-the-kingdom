@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/services/keeper_sfx.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/keeper_colors.dart';
+import '../../core/widgets/keeper_studio_art.dart';
 import '../../data/models/armor_piece.dart';
 import '../../data/models/game_definition.dart';
 
@@ -34,6 +35,15 @@ class _ArmoryScreenState extends ConsumerState<ArmoryScreen> {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
+        AnimatedKnightHeroBanner(
+          rankTitle: state.rankTitle,
+          forgedCount: state.forgedArmor.length,
+          totalArmor: kArmorPieces.length,
+          embers: state.embers,
+          lampStreak: state.lampStreak,
+          compact: true,
+        ),
+        const SizedBox(height: 16),
         const Text(
           'Armor of God — Select a Piece to Study & Forge',
           style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16),

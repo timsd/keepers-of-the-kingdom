@@ -4,6 +4,7 @@ import 'package:flame/game.dart' hide Matrix4;
 import 'package:flutter/material.dart';
 import '../../../core/services/keeper_sfx.dart';
 import '../../../core/theme/keeper_colors.dart';
+import '../../../core/widgets/keeper_studio_art.dart';
 import '../../../data/models/game_definition.dart';
 import '../../../data/models/verse.dart';
 import '../../../data/repositories/verse_bank.dart';
@@ -149,15 +150,26 @@ class _TruthStrikerGameScreenState extends State<TruthStrikerGameScreen>
               ),
               const SizedBox(height: 12),
               Expanded(
-                child: Stack(
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(18),
-                      child: GameWidget(
-                        key: ValueKey('striker_$_questionIdx'),
-                        game: _StarfieldBackdropFlame(),
+                child: AnimatedBuilder(
+                  animation: _laserCtrl,
+                  builder: (_, child) => StudioBattleArenaBackdrop(
+                    flashColor: _feedback == null
+                        ? null
+                        : (_feedback!.startsWith('Direct hit')
+                            ? KeeperColors.truthGreen
+                            : KeeperColors.ember),
+                    flashProgress: _laserCtrl.value,
+                    child: child!,
+                  ),
+                  child: Stack(
+                    children: [
+                      Opacity(
+                        opacity: 0.48,
+                        child: GameWidget(
+                          key: ValueKey('striker_$_questionIdx'),
+                          game: _StarfieldBackdropFlame(),
+                        ),
                       ),
-                    ),
                     if (_laserTarget != null)
                       AnimatedBuilder(
                         animation: _laserCtrl,
@@ -295,7 +307,8 @@ class _TruthStrikerGameScreenState extends State<TruthStrikerGameScreen>
                           ],
                         ),
                       ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ],
