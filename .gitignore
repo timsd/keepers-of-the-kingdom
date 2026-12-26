@@ -1,0 +1,16 @@
+.DS_Store
+*.jks
+*.keystore
+*.p12
+*.p8
+*.mobileprovision
+key.properties
+.env
+.env.*
+keepers_app/build/
+keepers_app/.dart_tool/
+keepers_app/android/key.properties
+keepers_app/android/app/*.jks
+keepers_app/android/app/*.keystore
+keepers_app/config/production_env.json
+keepers_app/ios/Pods/
