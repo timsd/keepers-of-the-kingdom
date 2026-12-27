@@ -4,6 +4,13 @@ workflows:
     max_build_duration: 90
     instance_type: mac_mini_m2
     working_directory: keepers_app
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: 'v*'
+          include: true
+      cancel_previous_builds: true
     integrations:
       app_store_connect: alive_app_store_connect
     environment:
@@ -49,6 +56,18 @@ workflows:
     max_build_duration: 60
     instance_type: mac_mini_m2
     working_directory: keepers_app
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+      cancel_previous_builds: true
+    when:
+      changeset:
+        includes:
+          - 'keepers_app/ios/**'
+          - 'keepers_app/pubspec.yaml'
     environment:
       flutter: stable
       xcode: latest
