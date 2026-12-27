@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -52,16 +53,20 @@ class _StageVictoryOverlayState extends ConsumerState<StageVictoryOverlay>
     if (!state.reduceFlashing) {
       HapticFeedback.mediumImpact();
     }
-    if (state.soundEnabled) {
-      try {
-        _fanfare = AudioPlayer();
-        await _fanfare!.setAsset('assets/audio/sfx_victory_fanfare.wav');
-        await _fanfare!.setVolume(state.kidsVolumeLimit ? 0.65 : 0.9);
-        await _fanfare!.play();
-      } catch (_) {}
-    }
+    // Start the victory crest & ember celebration immediately so audio codecs
+    // can never delay or freeze the visual animation.
     if (mounted) {
       _c.forward();
+    }
+    if (state.soundEnabled) {
+      unawaited(() async {
+        try {
+          _fanfare = AudioPlayer();
+          await _fanfare!.setAsset('assets/audio/sfx_victory_fanfare.wav');
+          await _fanfare!.setVolume(state.kidsVolumeLimit ? 0.65 : 0.9);
+          unawaited(_fanfare!.play());
+        } catch (_) {}
+      }());
     }
   }
 
@@ -80,6 +85,13 @@ class _StageVictoryOverlayState extends ConsumerState<StageVictoryOverlay>
       body: Stack(
         fit: StackFit.expand,
         children: [
+          Opacity(
+            opacity: 0.28,
+            child: Image.asset(
+              'assets/art/castle_kingdom_bg.jpg',
+              fit: BoxFit.cover,
+            ),
+          ),
           AnimatedBuilder(
             animation: _c,
             builder: (_, _) => CustomPaint(

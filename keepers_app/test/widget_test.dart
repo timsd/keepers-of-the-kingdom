@@ -3,8 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keepers_app/data/models/game_definition.dart';
 import 'package:keepers_app/data/models/lie_truth_pair.dart';
+import 'package:keepers_app/core/widgets/keeper_studio_art.dart';
+import 'package:keepers_app/data/repositories/verse_bank.dart';
+import 'package:keepers_app/features/armory/armory_screen.dart';
 import 'package:keepers_app/features/games/game_registry.dart';
+import 'package:keepers_app/features/games/shared/stage_victory_overlay.dart';
 import 'package:keepers_app/features/intro/intro_cinematic_screen.dart';
+import 'package:keepers_app/features/journey/journey_screen.dart';
+import 'package:keepers_app/features/today/today_screen.dart';
 import 'package:keepers_app/features/intro/intro_timeline.dart';
 import 'package:keepers_app/features/support/keep_lamp_lit_sheet.dart';
 
@@ -85,5 +91,67 @@ void main() {
       ),
     );
     expect(find.text('Keep the Lamp Lit'), findsOneWidget);
+  });
+
+  testWidgets('Studio 2D AnimatedKnightHeroBanner renders & animates on Today, Armory, and Journey', (
+    tester,
+  ) async {
+    for (final screen in const [TodayScreen(), ArmoryScreen(), JourneyScreen()]) {
+      await tester.pumpWidget(
+        ProviderScope(
+          child: MaterialApp(home: Scaffold(body: screen)),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 250));
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.byType(AnimatedKnightHeroBanner), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+  });
+
+  testWidgets('StudioBattleArenaBackdrop renders hit-flash, spark burst & screen shake cleanly', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: SizedBox(
+            width: 360,
+            height: 500,
+            child: StudioBattleArenaBackdrop(
+              flashColor: Colors.greenAccent,
+              flashProgress: 0.35,
+              child: Center(child: Text('Arena Active')),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(find.text('Arena Active'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('StageVictoryOverlay animation runs immediately without audio deadlock', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        child: MaterialApp(
+          home: StageVictoryOverlay(
+            gameName: 'Truth Striker',
+            embersEarned: 40,
+            verse: VerseBank.all.first,
+            onPlayAgain: () {},
+            onExitToArmory: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 800));
+    await tester.pump(const Duration(milliseconds: 1600));
+    expect(find.text('The watch is done. Well kept!'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

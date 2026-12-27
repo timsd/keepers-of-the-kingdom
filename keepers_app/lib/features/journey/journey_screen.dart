@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../core/services/keeper_sfx.dart';
 import '../../core/state/app_state.dart';
 import '../../core/theme/keeper_colors.dart';
+import '../../core/widgets/keeper_studio_art.dart';
 import '../../data/models/armor_piece.dart';
 
 class JourneyScreen extends ConsumerWidget {
@@ -20,6 +21,15 @@ class JourneyScreen extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.all(20),
       children: [
+        AnimatedKnightHeroBanner(
+          rankTitle: state.rankTitle,
+          forgedCount: forgedCount,
+          totalArmor: kArmorPieces.length,
+          embers: state.embers,
+          lampStreak: state.lampStreak,
+          compact: true,
+        ),
+        const SizedBox(height: 14),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(18),

@@ -313,7 +313,7 @@ class StudioBattleArenaBackdrop extends StatelessWidget {
               ),
             ),
             child,
-            if (flashColor != null && flashProgress < 0.85)
+            if (flashColor != null && flashProgress < 0.85) ...[
               IgnorePointer(
                 child: DecoratedBox(
                   decoration: BoxDecoration(
@@ -323,9 +323,52 @@ class StudioBattleArenaBackdrop extends StatelessWidget {
                   ),
                 ),
               ),
+              IgnorePointer(
+                child: CustomPaint(
+                  painter: _HitSparkBurstPainter(
+                    progress: flashProgress,
+                    color: flashColor!,
+                  ),
+                ),
+              ),
+            ],
           ],
         ),
       ),
     );
   }
+}
+
+class _HitSparkBurstPainter extends CustomPainter {
+  const _HitSparkBurstPainter({
+    required this.progress,
+    required this.color,
+  });
+
+  final double progress;
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = Offset(size.width * 0.5, size.height * 0.36);
+    final maxR = math.min(size.width, size.height) * 0.38;
+    final fade = (1.0 - progress).clamp(0.0, 1.0);
+    final paint = Paint()
+      ..style = PaintingStyle.fill
+      ..color = color.withValues(alpha: (fade * 0.9).clamp(0.0, 0.9));
+
+    for (int i = 0; i < 14; i++) {
+      final angle = (i / 14) * math.pi * 2;
+      final dist = maxR * (0.15 + progress * 0.85) * (0.75 + (i % 3) * 0.14);
+      final pos = Offset(
+        center.dx + math.cos(angle) * dist,
+        center.dy + math.sin(angle) * dist,
+      );
+      canvas.drawCircle(pos, (3.6 * fade + 1.2), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _HitSparkBurstPainter oldDelegate) =>
+      oldDelegate.progress != progress || oldDelegate.color != color;
 }
